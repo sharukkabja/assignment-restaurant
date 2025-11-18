@@ -1,0 +1,18 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import authRouter from './routes/auth';
+import restaurantRouter from './routes/restaurant';
+import orderRouter from './routes/order';
+import { errorHandler } from './utils/error';
+const app = express();
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
+app.use(morgan('dev'));
+app.use('/auth', authRouter);
+app.use('/restaurants', restaurantRouter);
+app.use('/orders', orderRouter);
+app.use(errorHandler);
+export default app;
