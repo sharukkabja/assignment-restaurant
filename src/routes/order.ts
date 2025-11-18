@@ -16,7 +16,6 @@ router.post('/', authMiddleware, requireRole("Customer"), async (req: AuthReques
     const orderItemRepo = ds.getRepository(OrderItem);
     const items = req.body.items as Array<{ menuItemId:number, quantity:number }>;
     if (!items || !items.length) return res.status(400).json({ success:false, message:'items required' });
-    // calculate price
     let total=0;
     const orderItems: OrderItem[] = [];
     for(const it of items){
@@ -39,12 +38,10 @@ router.post('/', authMiddleware, requireRole("Customer"), async (req: AuthReques
     }
     const order = orderRepo.create({ customer: { id: req.user.userId } as any, restaurant: orderItems[0].menuItem.restaurant as any, totalAmount: total, items: orderItems, deliveryAddress: req.body.deliveryAddress });
     const saved = await orderRepo.save(order);
-    // simulate payment asynchronously (but here just set success after short timeout)
     setTimeout(async ()=>{
       try{
         saved.paymentStatus = Math.random() > 0.2 ? 'SUCCESS' : 'FAILED';
         await orderRepo.save(saved);
-        // emit socket update
         const io = ioInstance();
         io.to(`order_${saved.id}`).emit('order:update', { orderId: saved.id, status: saved.status, paymentStatus: saved.paymentStatus });
       }catch(e){ console.error(e); }
